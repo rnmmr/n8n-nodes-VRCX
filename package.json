@@ -1,0 +1,52 @@
+{
+    "name": "n8n-nodes-vrcx",
+    "version": "1.0.0",
+    "description": "n8n community node for receiving VRCX events via webhook bridge",
+    "license": "MIT",
+    "keywords": [
+        "n8n-community-node-package"
+    ],
+    "author": {
+        "name": "mmr",
+        "email": "a2356960576@163.com"
+    },
+    "scripts": {
+        "build": "n8n-node build",
+        "build:watch": "tsc --watch",
+        "dev": "n8n-node dev",
+        "lint": "n8n-node lint",
+        "lint:fix": "n8n-node lint --fix",
+        "prepublishOnly": "n8n-node prerelease"
+    },
+    "files": [
+        "dist",
+        "nodes",
+        "credentials"
+    ],
+    "n8n": {
+        "n8nNodesApiVersion": 1,
+        "strict": true,
+        "credentials": [],
+        "nodes": [
+            "dist/nodes/VRCX/VRCXEventTrigger.node.js",
+            "dist/nodes/VRCX/VRCXQuery.node.js",
+            "dist/nodes/VRCX/VRCXDatabase.node.js"
+        ]
+    },
+    "devDependencies": {
+        "@n8n/node-cli": "*",
+        "@types/node": "^25.9.1",
+        "@types/uuid": "^10.0.0",
+        "@types/ws": "^8.18.1",
+        "eslint": "9.32.0",
+        "n8n-workflow": "^2.10.2",
+        "prettier": "3.6.2",
+        "sql.js": "^1.12.0",
+        "typescript": "5.9.2",
+        "uuid": "^11.1.0",
+        "ws": "^8.19.0"
+    },
+    "peerDependencies": {
+        "n8n-workflow": "*"
+    }
+}
