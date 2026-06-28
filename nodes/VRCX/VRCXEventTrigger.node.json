@@ -1,4 +1,0 @@
-{
-    "name": "VRCX Event Trigger",
-    "description": "Receives real-time events from VRCX via custom.js webhook bridge"
-}

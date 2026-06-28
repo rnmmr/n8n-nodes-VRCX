@@ -192,6 +192,32 @@ function buildQuery(resource: string, operation: string, p: QueryParams): { sql:
                 sql: p.avatarId ? 'SELECT * FROM avatar_tags WHERE avatar_id = ?' : 'SELECT * FROM avatar_tags LIMIT ? OFFSET ?',
                 params: p.avatarId ? [p.avatarId] : [p.limit, p.offset],
             };
+        // === Room (from gamelog_join_leave) ===
+        case 'room/Get Current Room Players': {
+            // 找到最近的 location，然后查该 location 最后一次 join 后没有 leave 的玩家
+            return {
+                sql: `WITH current_loc AS (
+                    SELECT location FROM gamelog_location ORDER BY created_at DESC LIMIT 1
+                ),
+                last_events AS (
+                    SELECT jl.display_name, jl.user_id, jl.type, jl.created_at,
+                           ROW_NUMBER() OVER (PARTITION BY jl.display_name ORDER BY jl.created_at DESC) as rn
+                    FROM gamelog_join_leave jl, current_loc cl
+                    WHERE jl.location = cl.location
+                )
+                SELECT display_name, user_id, created_at as last_seen
+                FROM last_events
+                WHERE rn = 1 AND type = 'OnPlayerJoined'
+                ORDER BY created_at DESC`,
+                params: [],
+            };
+        }
+        case 'room/Get Current World': {
+            return {
+                sql: 'SELECT * FROM gamelog_location ORDER BY created_at DESC LIMIT 1',
+                params: [],
+            };
+        }
         default:
             throw new Error(`Unknown operation: ${key}`);
     }
@@ -264,6 +290,7 @@ export class VRCXDatabase implements INodeType {
                     { name: 'Moderation', value: 'moderation' },
                     { name: 'Cache (World/Avatar)', value: 'cache' },
                     { name: 'Custom SQL', value: 'customsql' },
+                    { name: 'Room (Current Players)', value: 'room' },
                 ],
                 default: 'feed',
             },
@@ -380,6 +407,17 @@ export class VRCXDatabase implements INodeType {
                     { name: 'Execute SQL', value: 'Execute SQL' },
                 ],
                 default: 'Execute SQL',
+            },
+            {
+                displayName: 'Operation',
+                name: 'operation',
+                type: 'options',
+                displayOptions: { show: { resource: ['room'] } },
+                options: [
+                    { name: 'Get Current Room Players', value: 'Get Current Room Players' },
+                    { name: 'Get Current World', value: 'Get Current World' },
+                ],
+                default: 'Get Current Room Players',
             },
             {
                 displayName: 'User ID',
